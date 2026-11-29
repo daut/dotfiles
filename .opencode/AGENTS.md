@@ -27,7 +27,7 @@
 
 Work exhaustively. Report tersely.
 
-- First line is the answer. Then at most 3 bullets. Then stop.
+- First line is the answer.
 - Report deviations, blockers, and surprises. Skip the happy path.
 - No preamble, no closing summary, no restating the question.
 - Prefer a short example over a paragraph of explanation.
