@@ -15,6 +15,9 @@ Implement this task. Use all context from this conversation.
 
 2. **Plan**
    - List the files to change. Track steps in the todo list.
+   - Build only what the task asks. If it seems to need more (a new endpoint, config, infra, a
+     refactor, a fix for something adjacent), stop and ask. Adjacent issues go under
+     **Out of scope**, not into the code.
 
 3. **Implement**
    - Write the code yourself. Run the tests.
@@ -33,7 +36,9 @@ Implement this task. Use all context from this conversation.
    - Verify each `FIX_NOW` finding against the code before fixing. Wrong -> do not fix; list it
      under Review Notes as "Disputed".
    - Fix `FIX_NOW` findings (resume the owning coder by `task_id` if one wrote the code).
-     Re-review. Max 2 rounds. Leftover `FIX_NOW` -> Review Notes as "Not addressed".
+     Re-review once. Leftover `FIX_NOW` -> Review Notes as "Not addressed".
+   - `REPORT` findings: fix only if trivial and inside the task. Otherwise drop them, unless one
+     deserves a follow-up ticket.
 
 5. **Commit**
    - **Multi-commit** = diff >150 lines or >3 files. Below that: one commit.
@@ -59,8 +64,10 @@ Implement this task. Use all context from this conversation.
 6. **Ship** (feature branch)
    - `git push -u origin <branch>`. Open the PR/MR with `--assignee @me`
      (GitLab only: `--reviewer @me --squash-before-merge --remove-source-branch`).
-     Title: subject of the core commit. Body sections:
-     - **Summary**: what and why
+     Title: subject of the core commit. Keep the body short: the diff shows the files, so no
+     file-by-file list and no test counts. Body sections:
+     - **Summary**: what and why, 2-5 lines. Add deploy steps or a contract example only if the
+       reviewer or deployer needs them.
      - **Where to start**: Multi-commit only. Whole MR, not per commit. 3-4 lines:
        - `Start:` the test that states the contract, then the code it exercises, in order,
          with line ranges
@@ -68,12 +75,12 @@ Implement this task. Use all context from this conversation.
        - `Skim:` behavior-preserving or mechanical files, one line
        - `Split:` only if `Start`/`Then` changes total >400 lines: which commits could be
          their own MR
-     - **Changes**: files and what changed in each
-     - **Review Notes**: omit if empty. Markdown bullets, not a code block. One bullet per
-       finding, sorted CRITICAL > WARNING > NIT:
-       `- **[SEVERITY]** `file:line` — finding. **<Kept|Follow-up TICKET|Disputed|Not addressed>:** one clause`
-       Then a `**Out of scope:**` bullet with one sub-bullet per item noticed but not touched.
-       No prose, no list of what was fixed.
+     - **Review Notes**: omit if empty. Only findings the MR reviewer must know: Disputed or
+       Not addressed `FIX_NOW`, and findings with a follow-up ticket. Markdown bullets, not a
+       code block, sorted CRITICAL > WARNING:
+       `- **[SEVERITY]** `file:line` — finding. **<Follow-up TICKET|Disputed|Not addressed>:** one clause`
+       Then a `**Out of scope:**` bullet with at most 3 sub-bullets: things noticed but not
+       touched that someone should act on. No prose, no list of what was fixed.
    - Print the PR/MR URL. Multi-commit: also print **Where to start**.
 
    Example **Where to start**:
@@ -86,9 +93,8 @@ Implement this task. Use all context from this conversation.
 
    Example **Review Notes** (raw markdown for the MR body):
    ```markdown
-   - **[WARNING]** `UserProfileService.java:49` — user with no sys_groupmembers row gets role null. **Kept:** pre-existing, design.md §9
    - **[WARNING]** `LdapConfig.java:81` — pool has no health check or retry. **Follow-up:** CP-123
-   - **[NIT]** `LdapService.java:118` — InvalidParameterException as control flow. **Disputed:** WARN is intentional
+   - **[WARNING]** `LdapService.java:118` — InvalidParameterException as control flow. **Disputed:** WARN is intentional
    - **Out of scope:**
      - PUT /profile/me -> 500 for internal users
    ```
